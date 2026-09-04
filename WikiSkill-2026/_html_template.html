@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WikiSkill 深度解析 · 让 Agent 技能自进化的三层知识架构</title>
+<style>
+:root{
+  --bg:#ffffff; --card:#fafaf9; --border:#e8e6e3; --text:#1a1a1a; --text2:#525252;
+  --red:#C00000; --red-light:#FBECEC; --gold:#F59E0B; --gold-light:#FEF4E4;
+  --gray:#6B7280; --green:#059669; --green-light:#ECFDF5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.7;}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px 80px;}
+/* Hero */
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--border);}
+.tag{display:inline-block;font-size:13px;color:var(--red);background:var(--red-light);padding:4px 12px;border-radius:20px;margin-bottom:18px;font-weight:600;}
+h1{font-size:34px;line-height:1.3;margin-bottom:14px;letter-spacing:-0.5px;}
+.hero .sub{font-size:16px;color:var(--text2);margin-bottom:10px;}
+.meta{font-size:13px;color:var(--gray);}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px;}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;}
+.metric .num{font-size:28px;font-weight:800;color:var(--red);}
+.metric.gold .num{color:#B45309;}
+.metric .lab{font-size:12.5px;color:var(--text2);margin-top:6px;}
+/* Sections */
+section{margin-top:48px;}
+h2{font-size:24px;margin-bottom:20px;padding-left:14px;border-left:4px solid var(--red);line-height:1.4;}
+h3{font-size:18px;margin:22px 0 12px;color:var(--text);}
+p{font-size:15px;color:var(--text2);margin-bottom:12px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:720px){.metrics{grid-template-columns:1fr 1fr;}.grid2,.grid3{grid-template-columns:1fr;}}
+.figure{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:20px 0;overflow-x:auto;}
+.figure svg{width:100%;height:auto;display:block;}
+.figcap{font-size:12.5px;color:var(--gray);text-align:center;margin-top:8px;}
+/* insight cards */
+.insight{border-left:4px solid var(--red);background:var(--red-light);border-radius:0 12px 12px 0;padding:16px 20px;margin-bottom:14px;}
+.insight.gold{border-left-color:var(--gold);background:var(--gold-light);}
+.insight .t{font-weight:700;color:var(--text);margin-bottom:6px;font-size:15.5px;}
+.insight .d{font-size:14px;color:var(--text2);}
+/* warning */
+.warn{border-left:4px solid var(--gold);background:var(--gold-light);border-radius:0 12px 12px 0;padding:16px 20px;margin:14px 0;}
+.warn .t{font-weight:700;color:#B45309;margin-bottom:6px;}
+.warn .d{font-size:14px;color:var(--text2);}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0;}
+th{background:#1a1a1a;color:#fff;padding:10px 12px;text-align:left;font-weight:600;}
+td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);}
+tr.hl td{background:var(--gold-light);font-weight:600;color:var(--text);}
+.tb-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px;margin:14px 0;}
+/* list */
+ul{padding-left:22px;margin:10px 0;}
+li{font-size:15px;color:var(--text2);margin-bottom:8px;}
+.arrow{color:var(--red);font-weight:600;}
+a{color:var(--red);}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--border);font-size:12.5px;color:var(--gray);}
+code{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <span class="tag">arXiv:2608.27454 · Google Research · 2026-08-27</span>
+  <h1>WikiSkill：让 Agent 技能「自己进化」的三层知识架构</h1>
+  <p class="sub">把「经验」「知识」「技能」拆成三层，中间加一个永不回滚的持久 Wiki——技能从知识里生长，经验不再用完就丢。</p>
+  <p class="meta">Liyan Tang, Cyrus Rashtchian, Chun-Sung Ferng, Andrew Tomkins, Da-Cheng Juan, Tu Vu · 小茉莉 2026-08-31 编译 · 数字核对自论文原文</p>
+  <div class="metrics">
+    <div class="metric"><div class="num">47.4%</div><div class="lab">9B + 技能平均分（&gt; 27B 裸模型的 39.4%）</div></div>
+    <div class="metric gold"><div class="num">+15.0</div><div class="lab">Wiki 持久知识带来的消融增益（百分点）</div></div>
+    <div class="metric"><div class="num">+40.9</div><div class="lab">27B 在 SpreadSheet 上的技能收益</div></div>
+    <div class="metric gold"><div class="num">−18.1</div><div class="lab">负迁移：4B 技能拖垮 Gemini-Flash（百分点）</div></div>
+  </div>
+</div>
+
+<section>
+  <h2>一句话结论</h2>
+  <p>WikiSkill 贡献的<strong>不是一个新算法，而是一个架构设计</strong>：把 Agent 的经验、知识、技能分成三层，让知识在中间持续积累，技能从知识里生长。它同时把「自进化」长期混为一谈的两件事拆开了——<strong>发现知识 ≠ 执行知识</strong>，这给「重模型生产技能、轻模型执行技能」的模型路由思路提供了实证支点。</p>
+</section>
+
+<section>
+  <h2>三层知识架构</h2>
+  <div class="figure">
+    @@SVG1@@
+    <div class="figcap">图 1 · WikiSkill 三层知识架构</div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3 style="color:var(--red);margin:0 0 8px;">Raw Layer（不可变）</h3><p style="font-size:14px;margin:0;">原始执行轨迹：完整推理、工具调用、输出、答案。不可变，是进化的「事实依据」。</p></div>
+    <div class="card"><h3 style="color:#B45309;margin:0 0 8px;">Wiki Layer（核心）</h3><p style="font-size:14px;margin:0;">patterns/ 失败模式+成功策略、logs.md 进化日志、skill-impact.md 接受/拒绝历史。永不回滚。</p></div>
+    <div class="card"><h3 style="color:var(--red);margin:0 0 8px;">Skills Layer（可执行）</h3><p style="font-size:14px;margin:0;">SKILL.md 技能正文 + PURPOSE.md 溯源。技能从知识里生长，可随时回滚。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>进化循环：每轮四步</h2>
+  <div class="figure">
+    @@SVG2@@
+    <div class="figcap">图 2 · WikiSkill 进化循环四步</div>
+  </div>
+  <ul>
+    <li><span class="arrow">① Inference Agent</span> 用当前技能跑 rollout，产出轨迹进 Raw Layer。训练时<strong>禁止访问 Wiki</strong>（否则 Agent 直接查答案，轨迹失去参考价值）。</li>
+    <li><span class="arrow">② Wiki Maintainer</span> 采样成败轨迹做根因分析，更新 patterns/ 和 logs.md，把零散经验编译成结构化知识。</li>
+    <li><span class="arrow">③ Skill Proposer</span> ReAct 多轮读 Wiki 索引、按需查 Pattern 和轨迹，产出一个原子提议（单技能创建或增量 patch）。</li>
+    <li><span class="arrow">④ Gating</span> 验证集评估候选技能，分数严格高于历史最优才接受，否则回滚技能集。Wiki 不受影响。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>三个核心发现</h2>
+  <div class="insight">
+    <div class="t">① 技能进化与模型规模互补</div>
+    <div class="d">Qwen 家族内，WikiSkill 平均收益随规模递增：4B +12.3、9B +17.5、27B +23.9 分。SpreadSheet 上尤其明显（+6.5 / +9.3 / +40.9）。越强的模型从技能进化中获益越多。</div>
+  </div>
+  <div class="insight gold">
+    <div class="t">② 技能弥补规模差距</div>
+    <div class="d">Qwen-3.5-9B + WikiSkill 平均 47.4%，超过 Qwen-3.6-27B 无技能的 39.4%；4B + 技能也有 38.5%。「发现」和「执行」是两种能力，可跨模型分工。</div>
+  </div>
+  <div class="insight">
+    <div class="t">③ 收益随任务差异巨大</div>
+    <div class="d">LiveMath 最稳（5 模型 +20.6~39.6），ALFWorld +14.0~29.3；OfficeQA 最难——长上下文下 4B 会退回默认阅读行为、执行不了多步搜索，反而略退化。</div>
+  </div>
+</section>
+
+<section>
+  <h2>跨模型技能迁移（最反直觉的部分）</h2>
+  <p>论文 Table 2 做了「执行模型 × 技能源」的全交叉迁移矩阵，三个反直觉结论：</p>
+  <ul>
+    <li><strong>迁移技能常优于自进化技能</strong>：27B 技能让 9B 在 SpreadSheet 24.3% → <strong>50.5%</strong>（自进化仅 33.6%）；小→大也有效（4B 技能让 Gemma-31B 达 73.1% LiveMath）。</li>
+    <li><strong>迁移质量取决于「通用程序 vs 模型专属 workaround」</strong>：LiveMath 技能迁移最好；SpreadSheet 上 4B 技能让 Gemini-Flash 从 50.5% 暴跌到 18.1%——小模型技能编码了单行 Python、字符串转换等低级 workaround，捆住了强模型。</li>
+    <li><strong>同一份技能，执行模型越强获益越大</strong>：27B 的 SpreadSheet 技能让 4B/9B/27B 分别 +18.4 / +26.2 / +40.9。</li>
+  </ul>
+  <div class="warn">
+    <div class="t">⚠️ 对路由的警示</div>
+    <div class="d">负迁移的根因是「技能里混入了模型专属 workaround」。这意味着技能要按「通用性等级」分级：通用程序型技能可路由给所有模型，workaround 型技能只能路由给对应的弱模型——这本质是<strong>技能层面的路由</strong>，不只是节点层面的路由。详见《06-WikiSkill跨模型迁移与路由对齐.md》。</div>
+  </div>
+</section>
+
+<section>
+  <h2>消融：持久 Wiki 到底值多少</h2>
+  <div class="tb-wrap">
+    <table>
+      <thead><tr><th>Inference 有无 Wiki</th><th>Proposer 有无 Wiki</th><th>平均分</th></tr></thead>
+      <tbody>
+        <tr><td>—（无技能）</td><td>—</td><td>40.4</td></tr>
+        <tr><td>✗</td><td>✗（无 Wiki Maintainer）</td><td>45.3</td></tr>
+        <tr><td>✓</td><td>✗</td><td>48.7</td></tr>
+        <tr><td>✗</td><td>✓</td><td>60.9</td></tr>
+        <tr class="hl"><td>✗（默认）</td><td>✓（默认）</td><td>63.7</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Proposer 有 Wiki vs 无 Wiki</strong>：48.7% → 63.7%（+15.0）。没有跨轮持久知识，Proposer 解决不了复杂失败模式。</li>
+    <li><strong>Inference 训练时访问 Wiki 反而有害</strong>：63.7% → 60.9%（LiveMath 掉 7.8）——Agent 直接从 Wiki 拿解题知识而非技能，轨迹信息量降低。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>我的批判与保留</h2>
+  <ul>
+    <li><strong>「重磅发布」是标题党</strong>：这是 arXiv 预印本，无顶会录用、无官方开源。按「框架 + 实验报告」采信，别当成熟工程方案直接用。</li>
+    <li><strong>验证集很小</strong>：尽管用了 3 跑平均 + bootstrap，但「收益随规模递增」这类趋势结论的样本量其实很小（Qwen 家族就 3 个点）。方向可信，数值别过度外推。</li>
+    <li><strong>成本未充分披露</strong>：Maintainer + Proposer 都是多轮 LLM agent，token 开销远高于「直接改」的旧方法。工程落地时这是硬约束，论文没给性价比结论。</li>
+    <li><strong>「强模型作源未必更好」其实是个好消息</strong>：意味着生产技能可以用贵模型，但便宜模型也能产出可迁移的通用技能——关键在技能内容质量，不在模型大小。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>对我们的直接启示</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>对 Hermes skill 体系</h3>
+      <p style="font-size:14px;">PURPOSE.md 溯源机制 ≈ skill 的「为什么存在」。可借鉴的是 <code>skill-impact.md</code>——让每次 skill patch 都记录「为什么改、有没有效」，把迭代知识显式沉淀。</p>
+    </div>
+    <div class="card">
+      <h3>对模型路由研究（重点）</h3>
+      <p style="font-size:14px;">「发现 vs 执行」解耦直接支撑 DAG 异构路由的核心假设：<strong>重模型离线生产技能，轻模型在线执行节点</strong>。完整对齐见 06 号笔记。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>来源：WikiSkill 论文（arXiv:2608.27454）正文 §3、§4.2、§5.1 及 Table 1/2/3，全部数字经原文核对。</p>
+  <p>配套文件：<code>WikiSkill深度解析.md</code>（全文）· <code>06-WikiSkill跨模型迁移与路由对齐.md</code>（路由对齐笔记）· 图 1/图 2 SVG+PNG 源文件。</p>
+</footer>
+
+</div>
+</body>
+</html>

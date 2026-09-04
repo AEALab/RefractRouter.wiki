@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,3.5 L0,7 z" fill="#374151"/></marker>
+  <marker id="arrGold" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,3.5 L0,7 z" fill="#F59E0B"/></marker>
+  <marker id="arrRed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,3.5 L0,7 z" fill="#C00000"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="720" fill="#FFFFFF"/>
+<text x="480" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#374151">WikiSkill 三层知识架构</text>
+<text x="480" y="74" text-anchor="middle" font-size="13" fill="#6B7280">经验 → 知识 → 技能：三层分离，Wiki 永不回滚，技能从知识里生长</text>
+<line x1="30" y1="560" x2="30" y2="130" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="70" y="100" width="620" height="120" rx="10" fill="#FBECEC" stroke="#C00000" stroke-width="2"/>
+<text x="94" y="132" font-size="18" font-weight="700" fill="#C00000">Skills Layer · skills/　可执行技能</text>
+<text x="102" y="162" font-size="14" fill="#374151">SKILL.md　技能正文（Inference Agent 直接读）</text>
+<text x="102" y="190" font-size="14" fill="#374151">PURPOSE.md　溯源：技能为哪个 Wiki Pattern 而生</text>
+<rect x="70" y="280" width="620" height="160" rx="10" fill="#FEF4E4" stroke="#F59E0B" stroke-width="3"/>
+<text x="94" y="312" font-size="18" font-weight="700" fill="#F59E0B">Wiki Layer · wiki/　持久知识库（核心）</text>
+<text x="102" y="344" font-size="14" fill="#374151">patterns/　每个失败模式 / 成功策略一个 md + 修复方案</text>
+<text x="102" y="374" font-size="14" fill="#374151">logs.md　进化日志（Wiki Maintainer 维护）</text>
+<text x="102" y="404" font-size="14" fill="#374151">skill-impact.md　接受 / 拒绝历史 + 完整 diff</text>
+<text x="94" y="432" font-size="12" fill="#6B7280">关键设计：Wiki 永不回滚 · 知识与技能分离 · 长期历史意识</text>
+<rect x="70" y="500" width="620" height="100" rx="10" fill="#F3F4F6" stroke="#6B7280" stroke-width="2"/>
+<text x="94" y="532" font-size="18" font-weight="700" fill="#374151">Raw Layer · raw/　原始执行轨迹（不可变）</text>
+<text x="102" y="566" font-size="14" fill="#6B7280">每轮 rollout 的完整推理、工具调用、工具输出、最终答案</text>
+<line x1="380" y1="500" x2="380" y2="440" stroke="#F59E0B" stroke-width="2.5" marker-end="url(#arrGold)"/>
+<rect x="400" y="462" width="80" height="20" rx="4" fill="#FFFFFF"/>
+<text x="440" y="476" text-anchor="middle" font-size="12" fill="#F59E0B">编译为知识</text>
+<line x1="380" y1="280" x2="380" y2="220" stroke="#C00000" stroke-width="2.5" marker-end="url(#arrRed)"/>
+<rect x="400" y="238" width="80" height="20" rx="4" fill="#FFFFFF"/>
+<text x="440" y="252" text-anchor="middle" font-size="12" fill="#C00000">生长出技能</text>
+<rect x="750" y="100" width="185" height="120" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="842" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#374151">Inference Agent</text>
+<text x="842" y="158" text-anchor="middle" font-size="12" fill="#6B7280">任务执行</text>
+<text x="842" y="180" text-anchor="middle" font-size="12" fill="#C00000">技能全量注入系统提示</text>
+<text x="842" y="202" text-anchor="middle" font-size="11" fill="#374151">训练时禁止访问 Wiki</text>
+<line x1="690" y1="150" x2="750" y2="150" stroke="#C00000" stroke-width="2" marker-end="url(#arrRed)"/>
+<text x="480" y="670" text-anchor="middle" font-size="11" fill="#6B7280">数据来源：WikiSkill 论文 §3.1（arXiv:2608.27454），小茉莉 2026-08-31 绘制</text>
+<text x="480" y="692" text-anchor="middle" font-size="11" fill="#6B7280">图 1　三层知识架构</text>
+</svg>
