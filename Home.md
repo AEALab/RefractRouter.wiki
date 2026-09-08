@@ -1,6 +1,14 @@
-# LLM 路由研究档案
+# RefractRouter 使用文档与研究档案
 
-本 Wiki 保留模型路由相关的文献、概念讨论、原型规划、评估与会议记录。
+首次使用项目，请从安装与启动指南开始。历史文献、讨论与评估资料保留在下方。
+
+## 安装与使用
+
+- **[安装与启动指南](安装与启动指南)**：从环境准备、构建安装包，到 DSH 插件、Ark 配置、网页启动和真实任务。
+- [项目 README](https://github.com/AEALab/RefractRouter/blob/main/README.md)：功能与当前使用入口。
+- [应用交付与团队试用](https://github.com/AEALab/RefractRouter/issues/41)：后续开发与成员试用进展。
+
+当前版本由 DSH 按请求启动本机 RefractRouter Python 核心，无需额外启动 Router HTTP 服务。
 
 ## 研究主线
 
