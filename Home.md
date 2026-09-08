@@ -4,7 +4,8 @@
 
 ## 安装与使用
 
-- **[安装与启动指南](安装与启动指南)**：从环境准备、构建安装包，到 DSH 插件、Ark 配置、网页启动和真实任务。
+- **[安装与启动指南](安装与启动指南)**：从环境准备、构建安装包，到 DSH 插件、模型配置、网页启动和真实任务。
+- [Provider 与模型配置](Provider与模型配置)：用户声明可用 providers 与 models，Ark Agent Plan 为可选项；0.3.0／0.11.0 能力见待合并的 PR #44。
 - [项目 README](https://github.com/AEALab/RefractRouter/blob/main/README.md)：功能与当前使用入口。
 - [应用交付与团队试用](https://github.com/AEALab/RefractRouter/issues/41)：后续开发与成员试用进展。
 
