@@ -1,26 +1,30 @@
 # LLM 路由与多智能体模型调度：Related Work 与空白点分析
 
+> 2026-09-10 更正：旧版“没人做动态拆分/子任务异构路由”的表述没有充分依据，现已撤回。
+> 本页第 4–5 节改为待检验的问题与当前优先级；文献综述不构成穷尽性检索。
+> 当前以[质量约束下的时间与 AFP 研究路线](11-质量约束下的时间与AFP-Pareto研究路线)为准。
+
 > **主题**：Task-Decomposition-Aware Heterogeneous Model Routing（任务分解感知的异构模型路由）
 > **整理日期**：2026-08-27
 > **配套文献笔记**：`02-文献笔记.md`
 > **讨论纪要与概念厘清**：`03-讨论纪要-概念厘清.md`
 > **研究讨论辩论档案**：`04-研究讨论辩论档案.md`
-> **所有 arXiv / 会议链接均已逐篇检索核实**，不是凭记忆编号。
+> 第 1–3 节保留早期综述；本次核对的近邻及待办见[相关工作对照](https://github.com/AEALab/RefractRouter/issues/51)，未声称所有历史条目重新核验。
 
 ---
 
 ## 0. 一句话定位
 
-把设想拆成两句话，分别查重，结论如下：
+当前定位需与已有方法比较：
 
 | 你设想的分句 | 已有工作 | 拥挤度 |
 |---|---|---|
 | 「按难度把请求路由给不同模型」 | FrugalGPT / AutoMix / RouteLLM | 已拥挤 |
 | 「让多个模型协作」 | LLM-Blender / MoA | 已有 |
 | 「动态决定 Agent 结构 + 每个 Agent 的模型」 | MasRouter | 非常接近 |
-| 「先动态发现任务的计算结构（DAG），再让异构模型承担不同节点」 | **无** | **明显空白** |
+| 「输入相关 DAG 与节点异构模型选择」 | DAAO；FlowCompile 等结构化工作流优化 | 有直接近邻，差异待核验 |
 
-前三个都已经有人占坑，第四个才是真正没被做透的方向。
+当前研究问题是最终质量约束下的实际时间与 AFP 收益，以及廉价在线决策是否能稳定获得这些收益；新颖性仍待验证。
 
 ---
 
@@ -115,7 +119,7 @@ query → { collaboration mode（协作模式）
 
 用 cascaded controller network：Collaboration Determiner（latent-variable）→ Role Allocator（probabilistic cascade）→ LLM Router（multinomial recommendation）。五个 benchmark 上相对 routing baseline 有质量提升 + 显著成本下降。
 
-**但它和设想仍有区别**：MasRouter 是 `Query → MAS Configuration`（这个问题该组建什么 Agent 团队），而设想更进一步是 `Task → Task Decomposition → Subtasks → Heterogeneous Models`（先动态发现问题的计算结构，再让不同能力模型承担 DAG 不同节点）。两者不完全一样，这就是空白。
+**但它和设想仍有区别**：MasRouter 是 `Query → MAS Configuration`（这个问题该组建什么 Agent 团队），而设想更进一步是 `Task → Task Decomposition → Subtasks → Heterogeneous Models`（先动态发现问题的计算结构，再让不同能力模型承担 DAG 不同节点）。这描述了当时设想的差异，但不足以证明空白；当前还必须与 DAAO、FlowCompile 等近邻逐项比较。
 
 ### 3.5 Benchmark / Router Learning
 
@@ -133,63 +137,62 @@ query → { collaboration mode（协作模式）
 
 ---
 
-## 4. 空白点分析
+## 4. 研究问题与当前优先级
 
-把「还有人没做透的地方」压成六条，每条给出「现状 / 最接近的工作 / 还缺什么」。
+以下是项目要验证的问题，不再称为已经证明无人研究的空白。
 
-### Gap 1 — 任务分解（最核心）
+### Gap 1 — 什么时候值得分解任务（当前核心）
 
-- **现状**：所有 Router 的输入都是「一个 query/请求」，输出是「一个模型」或「一组模型/Agent 配置」。
-- **最接近**：MasRouter（组织团队）+ GraphRouter（任务-查询-模型图）。
-- **还缺**：没人做「先动态发现任务的计算结构 `T → G_T = (V_T, E_T)`，再给每个节点 `v_i` 打上 `(type, difficulty, risk)` 标签，然后才路由」。这是整个方向的地基，地基是空的。
+任务分解和自适应工作流已有研究。例如 [DAAO](https://arxiv.org/html/2509.11079v1)
+按输入难度调整 DAG 算子与模型；[FlowCompile](https://arxiv.org/html/2605.13647v1)
+针对预定义工作流搜索模型、预算和结构配置的质量—时延权衡。
+因此，“Task → DAG → node → model”本身不能支持首创判断。
 
-### Gap 2 — 子任务级异构路由（更细粒度）
+本项目当前候选问题是：对材料分析、规则核对、多部分决策，能否通过廉价的输入相关拆分与选模，
+在最终成果达标时改善**实际端到端时间与 AFP**，且规划、汇总、验证及失败开销都已计入？
+是否有区别于近邻方法的机制，须由[相关工作与对照 Issue](https://github.com/AEALab/RefractRouter/issues/51)核实。
 
-- MasRouter 停在 `Query → MAS Configuration`；设想是 `Task → DAG → Subtask → Heterogeneous Models`。
-- 两者的差距在于**决策的颗粒度**：一个在「团队」层面，一个在「DAG 节点」层面。后者属于 Subtask-Level Heterogeneous LLM Routing，没人占。
+### Gap 2 — 节点级异构路由（作为 Gap 1 的手段）
 
-### Gap 3 — 难度估计从「静态」到「条件概率」
+先比较同一图、相同执行条件下的单模型和异构模型分配，隔离选模收益。
+既有方法已经涉及细粒度模型配置，不能再写“没人占”。如果异构分配没有额外价值，允许保留同模型方案。
 
-- AutoMix 已经把「任务难度」改成「小模型答案可靠性」`P(m solves t) = Q(t,m)`，但仍是二段式升级。
-- **还缺**：把 `Q(t,m)` 推广到 DAG 多节点、多模型的条件概率。每个子任务对每个候选模型都有个可解概率，整条路径的概率是这些的联合——没人这么建模。
+### Gap 3 — 上游状态影响质量预测（待校准的问题）
 
-### Gap 4 — 「动态模型市场 × 任务分解」的组合
+相同节点在不同上游材料下可能表现不同，局部高分也未必组合出合格最终成果。
+需要检验预测在真实上游状态中的校准与迁移；不默认节点相互独立，不把局部成功率乘积当作已验证最终质量。
+这是一条候选机制假设，其新颖性与最近工作的差异仍待审查。
 
-- Universal Model Routing 解决了「新模型加入」（capability vector），GraphRouter 解决了 inductive generalization。
-- **还缺**：两者都还是「单请求」前提。模型池动态变化 + 任务动态分解这两件事的组合是空白。
+### Gap 4 — 模型池动态变化（暂缓）
 
-### Gap 5 — 决策变量统一化
+当前先冻结 provider、模型版本和计费规则，获得可解释对照。
+新模型接入、能力迁移与变化检测留到静态模型池证据形成之后；不再把“组合未检索到”写成空白证明。
 
-- 现有 Router 的 action 要么是 model（RouteLLM），要么是 model+compute（BEST-Route），要么是 Agent 配置（MasRouter）。
-- **还缺**：把三件套联合优化——`π : (s_i, B, H) → (a_i, m_i, c_i)`，其中 `s_i` 是第 i 个子任务状态、`B` 是剩余预算、`H` 是前序执行历史、`a_i` 是 Agent/tool、`m_i` 是模型、`c_i` 是 test-time compute。BEST-Route 已经走到 model+compute，但没人再往前加 agent/tool 和预算约束。
+### Gap 5 — 联合选择结构、模型和计算预算（收窄范围）
 
-### Gap 6 — Benchmark 缺口（做算法必须先补）
+第一轮只研究直接回答/拆分、节点模型、必要的计算预算及并发；动态再拆在后续对照。
+Agent/tool 扩张、复杂 RL 和动态市场暂缓。统一写成一个大公式并不自动构成贡献。
 
-- RouterBench / RouterEval / LLMRouterBench 全是 **query-level** 的 `(query, model)` 对。
-- **还缺**：没有 task-decomposition-aware 的 benchmark，即「复杂任务 → DAG → 子任务 → 模型」的标注数据。这也解释了 LLMRouterBench 发现的 Oracle gap 为什么还很大——**现有评测根本没测到「任务结构互补性」这一层**，Oracle 的天花板被低估了。
+### Gap 6 — 面向当前问题的评估材料（研究基础）
 
----
+需要来源与模板独立、能核验最终成果的任务，以及同质量下的完整时间/AFP 证据。
+不能从 query-level benchmark 的 oracle gap 推断“缺任务结构导致差距”，也不能仅凭本次检索声称没有相关 benchmark。
+评估覆盖、最近数据集适配和材料审查在新协议中明确。
 
-## 5. 决策变量统一形式
+## 5. 当前优化目标与验收
 
-把六个 gap 收口成一个形式化表述：
-
-```
-π : (s_i, B, H) → (a_i, m_i, c_i)
-
-  s_i ：第 i 个子任务状态
-  B   ：剩余预算
-  H   ：前序执行历史
-  a_i ：Agent / tool
-  m_i ：模型
-  c_i ：test-time compute
-
-优化目标：
-  max_π  E[ Q(T) − λ·C − μ·L ]
-         ↑质量   ↑成本  ↑延迟
+```text
+输入：用户任务、给定材料、质量要求、可选时间/AFP 上限
+决策：直接回答或输入相关 DAG、节点模型与计算预算、合法并行调度
+目标：在成果达标的前提下，寻找端到端时间与 AFP 的非支配方案
 ```
 
-这比现在绝大部分 Router 都完整——它们要么没有任务分解（Gap 1/2）、要么没有预算和历史（Gap 5）、要么评测层没跟上（Gap 6）。
+先核验最终交付的质量要求，再比较资源开销。成功、失败与缺失结果均保留，
+规划、执行、汇总、交付验证和恢复都入账；独立研究开销另列。
+完整定义见 [Pareto 解与路由评估](10-Pareto解与路由评估)。
+
+当前尚未证明稳定的时间—AFP 优势，也未完成新颖性论证。
+原固定 DAG 试验和 PR #49 的执行验证提供可复用基础，不能替代新的研究验收。
 
 ---
 
