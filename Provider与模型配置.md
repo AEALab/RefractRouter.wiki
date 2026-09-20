@@ -1,10 +1,35 @@
 # 自行配置 providers 与 models
 
-> 版本状态（2026-09-09）：以下用户配置、Responses 与节点推理档位联合路由能力已实现于 [PR #44](https://github.com/AEALab/RefractRouter/pull/44)，尚未合并 main。适用于核心 0.3.0／插件 0.11.0。旧版 0.2.0／0.10.0 见 [安装与启动指南](安装与启动指南)。试用请先获取 `codex/configurable-providers`，再按对应版本说明构建安装。
+> 更新（2026-09-20）：用户配置与节点推理档位能力已经进入项目主线。v3 安全合同由
+> [PR #114](https://github.com/AEALab/RefractRouter/pull/114) 合并；新配置应使用
+> `refractagent-providers-v3` 并显式声明部署域。下方 v1 示例保留用于理解基础字段，
+> 完整 v3 示例见
+> [refractagent-providers-v3-example.json](https://github.com/AEALab/RefractRouter/blob/main/data/schema/refractagent-providers-v3-example.json)。
 
 适用：RefractRouter 0.3.0、DSH 插件 0.11.0。Ark Agent Plan 是一个可选 provider。
 RefractRouter 根据用户声明的可用模型路由；不会自动启用账户下全部模型。
 当前 RefractAgent 处理文本任务，图片、视频生成模型暂不在这个执行入口的支持范围内。
+
+## v3 部署域与安全语义
+
+`deployment` 描述运行位置与信任边界，不代表 provider 或模型厂商。安全检查先形成合法候选集，
+随后才按质量门槛、费用和时间选路。
+
+| `deployment` | 真实敏感材料 | 配置与用途 |
+| --- | --- | --- |
+| `local` | 允许 | 团队控制的本机、内网服务器或自有基础设施；边际调用费可记 0，基础设施成本另列。 |
+| `trusted-cloud` | 条件允许 | 必须引用用户配置的 `trustPolicy`，并满足驻留、审计和敏感数据准入要求。 |
+| `external-cloud` | 禁止 | 一般外部 API，只处理获准的公开或脱敏材料。 |
+| `simulated-local` | 默认禁止；可由用户显式授权 | 实际仍是云端；模拟本地成本与调度，研究口径可记 0。无策略时只用合成或脱敏数据；显式信任策略可允许真实敏感数据，但不能宣称数据未外传。 |
+
+`trusted-cloud` 不能根据厂商、provider 名称或 URL 自动推断。旧配置中的 `cloud` 在 v3 应迁移为
+`external-cloud`；只有建立并引用明确的 `trustPolicy` 后才能声明 `trusted-cloud`。
+`simulated-local` 的用户授权例外采用相同原则：默认拒绝真实敏感数据，只有用户明确接受
+外部传输并引用允许敏感数据的信任策略时才可放行。当前 PR #114 版本尚未实现该例外，
+实际 schema 仍只允许 `trusted-cloud` 使用 `trustPolicy`；在后续实现合并前不要把此目标语义
+当作已可用配置。
+完整信息流、失败与迁移语义见
+[安全约束下的节点放置与部署信任域](14-隐私感知的节点放置与本地模型约束)。
 
 ## 配置在哪里
 
